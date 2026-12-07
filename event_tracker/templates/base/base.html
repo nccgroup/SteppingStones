@@ -155,7 +155,7 @@
               </ul>
             </li>
             {% endif %}
-            {% if perms.event_tracker.view_eventstream %}
+            {% if perms.event_tracker.view_importedevent %}
             <li class="nav-item">
               <a class="nav-link {% block eventstream-menu-class %}{% endblock eventstream-menu-class %}" aria-current="page" href="{% url 'event_tracker:eventstream-list' %}">EventStream</a>
             </li>
