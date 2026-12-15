@@ -1098,7 +1098,7 @@ class CSActionListJSON(PermissionRequiredMixin, FilterableDatatableView):
 # -- EventStream List
 
 class EventStreamListView(PermissionRequiredMixin, TemplateView):
-    permission_required = 'event_tracker.view_eventstream'
+    permission_required = 'event_tracker.view_importedevent'
     template_name = "event_tracker/eventstream_list.html"
 
     def get_context_data(self, **kwargs):
@@ -1113,7 +1113,7 @@ class EventStreamListView(PermissionRequiredMixin, TemplateView):
         return context
 
 class EventStreamListJSON(PermissionRequiredMixin, FilterableDatatableView):
-    permission_required = 'event_tracker.view_eventstream'
+    permission_required = 'event_tracker.view_importedevent'
     model = ImportedEvent
     columns = ['timestamp', 'source', 'target', 'description', 'mitre_tactic', 'additional_data', '']
     order_columns = ['timestamp', '', '', 'description', 'mitre_tactic', '', '']
@@ -1173,7 +1173,7 @@ class EventStreamUploadForm(forms.Form):
 
 
 class EventStreamUpload(PermissionRequiredMixin, TemplateView):
-    permission_required = 'event_tracker.add_eventstream'
+    permission_required = 'event_tracker.add_importedevent'
     template_name = "event_tracker/eventstream_upload.html"
 
     def __init__(self):
@@ -1383,13 +1383,13 @@ class CSBeaconsListView(PermissionRequiredMixin, ListView):
         return context
 
 
-@permission_required('cobalt_strike_monitor.add_beaconreconnectionwatcher')
+@permission_required('event_tracker.add_beaconreconnectionwatcher')
 def beaconwatch_add(request, beacon_id):
     BeaconReconnectionWatcher.objects.get_or_create(beacon_id=beacon_id)
     return redirect("event_tracker:cs-beacons-list")
 
 
-@permission_required('cobalt_strike_monitor.delete_beaconreconnectionwatcher')
+@permission_required('event_tracker.delete_beaconreconnectionwatcher')
 def beaconwatch_remove(request, beacon_id):
     try:
         BeaconReconnectionWatcher.objects.get(beacon_id=beacon_id).delete()

@@ -86,9 +86,9 @@ div:has(+.dt-layout-table) {
                             {% if perms.cobalt_strike_monitor.add_beaconexclusion %}
                             <a type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#filterModal" data-bs-id="{{beacon.pk}}" data-bs-user="{{beacon.user}}" data-bs-computer="{{beacon.computer}}" data-bs-process="{{beacon.process}}" data-bs-internal="{{beacon.internal}}" data-bs-external="{{beacon.external}}" data-bs-toggle="tooltip" title="Exclude Beacons Like This"><i class="fa-solid fa-eye-slash"></i></a>
                             {% endif %}
-                            {% if beacon.pk in reconnection_watcher_bids and perms.cobalt_strike_monitor.delete_beaconreconnectionwatcher %}
+                            {% if beacon.pk in reconnection_watcher_bids and perms.event_tracker.delete_beaconreconnectionwatcher %}
                                 <a href="{% url 'event_tracker:cs-beaconwatch-remove' beacon.pk %}" role="button" class="btn btn-danger btn-sm" data-bs-toggle="tooltip" title="Stop watching for reconnect"><i class="fa-solid fa-bell-slash"></i></a>
-                            {% elif beacon.pk not in reconnection_watcher_bids and perms.cobalt_strike_monitor.add_beaconreconnectionwatcher  %}
+                            {% elif beacon.pk not in reconnection_watcher_bids and perms.event_tracker.add_beaconreconnectionwatcher  %}
                                 <a href="{% url 'event_tracker:cs-beaconwatch-add' beacon.pk %}" role="button" class="btn btn-success btn-sm" data-bs-toggle="tooltip" title="Notify on reconnect"><i class="fa-solid fa-bell"></i></a>
                             {% endif %}
                         </div>
