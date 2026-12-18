@@ -37,6 +37,7 @@ from event_tracker.models import Credential, HashCatMode, BloodhoundServer
 from event_tracker.plugins import CredentialReportingPluginPoint
 from event_tracker.signals import get_driver_for, extract_creds
 from event_tracker.templatetags.custom_tags import breakonpunctuation, hash_type_name
+from event_tracker.utils import complete_lines
 
 import duckdb
 
@@ -1168,25 +1169,10 @@ class UploadCrackedHashes(PermissionRequiredMixin, TemplateView):
             total_accounts = 0
             total_hashes = 0
 
-            previous_chunk = ""
-
             # Handle the file upload
             if "file" in request.FILES:
-                for chunk in request.FILES['file'].chunks():
-                    chunk_txt = chunk.decode("UTF-8")
-                    last_newline = chunk_txt.rfind("\n")
-
-                    chunk_main = previous_chunk + chunk_txt[:last_newline]
-
-                    new_accounts, new_hashes = self.add_credentials(chunk_main)
-                    total_accounts += new_accounts
-                    total_hashes += new_hashes
-
-                    previous_chunk = chunk_txt[last_newline:]
-
-                # Handle final part of upload between last newline and EOF
-                if previous_chunk.strip():
-                    new_accounts, new_hashes = self.add_credentials(previous_chunk)
+                for lines in complete_lines(request.FILES['file'].chunks()):
+                    new_accounts, new_hashes = self.add_credentials(lines)
                     total_accounts += new_accounts
                     total_hashes += new_hashes
 
