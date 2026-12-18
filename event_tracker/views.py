@@ -57,6 +57,7 @@ from .plugins import EventReportingPluginPoint, EventStreamSourcePluginPoint
 from .signals import cs_beacon_to_context, cs_indicator_archive_to_file, notify_webhook_new_beacon, cs_listener_to_context, \
     get_driver_for
 from .templatetags.custom_tags import render_ts_local
+from .utils import complete_lines
 from .event_detail_suggester.suggester import generate_suggestions
 from .views_bloodhound import get_bh_users, get_bh_hosts
 
@@ -1189,21 +1190,10 @@ class EventStreamUpload(PermissionRequiredMixin, TemplateView):
     def post(self, request, *args, **kwargs):
         form = EventStreamUploadForm(request.POST, request.FILES)
         if form.is_valid():
-            # There's a risk that a hash spans two chunks and therefore won't get captured by regex, so split on
+            # There's a risk that an event spans two chunks and therefore won't parse as JSON, so split on
             # newlines
-            previous_chunk = ""
-
-            for chunk in request.FILES['file'].chunks():
-                chunk_txt = chunk.decode("UTF-8")
-                last_newline = chunk_txt.rfind("\n")
-
-                chunk_main = previous_chunk + chunk_txt[:last_newline]
-                self.add_single_eventstream(chunk_main)
-                previous_chunk = chunk_txt[last_newline:]
-
-            # Handle final part of upload between last newline and EOF
-            if previous_chunk:
-                self.add_single_eventstream(previous_chunk)
+            for lines in complete_lines(request.FILES['file'].chunks()):
+                self.add_single_eventstream(lines)
 
             return redirect(reverse_lazy('event_tracker:eventstream-list'))
 

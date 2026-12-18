@@ -1,4 +1,32 @@
+import codecs
 import pathlib
+
+
+def complete_lines(chunks):
+    """
+    Decodes an uploaded file's chunks() into batches of whole lines.
+
+    chunks() splits on byte boundaries, so a chunk can end part way through a
+    multi-byte character as well as part way through a line. Both are held back
+    and prepended to the next batch, and whatever is left over at the end of the
+    file is yielded last.
+    """
+    decoder = codecs.getincrementaldecoder("utf-8")()
+    buffer = ""
+
+    for chunk in chunks:
+        buffer += decoder.decode(chunk)
+        last_newline = buffer.rfind("\n")
+
+        if last_newline >= 0:
+            batch, buffer = buffer[:last_newline], buffer[last_newline + 1:]
+            if batch:
+                yield batch
+
+    buffer += decoder.decode(b"", final=True)
+    if buffer:
+        yield buffer
+
 
 def split_path(path):
     """
